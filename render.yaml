@@ -1,0 +1,40 @@
+# Render Blueprint for the DeskFlow backend (Assignment 3).
+# Free plan: API web service + Redis-compatible Key Value. Kafka and the notification/audit
+# consumers are not deployed (no free tier); the API runs with Kafka switched off.
+services:
+  - type: web
+    name: deskflow-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: Assignment_3_DeskFlow
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start:cloud
+    healthCheckPath: /health/live
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI          # MongoDB Atlas connection string, entered in the Render dashboard
+        sync: false
+      - key: CLIENT_ORIGIN      # Vercel URL of the frontend, e.g. https://deskflow.vercel.app
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: deskflow-redis
+          property: connectionString
+      - key: ACCESS_TOKEN_TTL
+        value: 15m
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SEED_IF_EMPTY
+        value: "true"
+
+  - type: keyvalue
+    name: deskflow-redis
+    plan: free
+    region: virginia
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []   # internal network only
