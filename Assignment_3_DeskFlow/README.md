@@ -2,8 +2,8 @@
 
 Node.js · Express 5 · MongoDB (Mongoose) · Socket.IO 4.8 · JWT · Redis 7 · Kafka 3.9 (KafkaJS) · Zod · Docker Compose
 
-Everything runs locally. Docker is used **only** for MongoDB, Redis and Kafka; the API and the two
-Kafka consumers run with Node on your machine.
+Locally, Docker is used **only** for MongoDB, Redis and Kafka; the API and the two Kafka consumers
+run with Node on your machine. The API is also deployed in the cloud (see *Cloud deployment* below).
 
 | Service | Address |
 |---|---|
@@ -13,6 +13,27 @@ Kafka consumers run with Node on your machine.
 | Kafka | localhost:9092 |
 
 (Ports 27018/6380 are used so DeskFlow does not clash with other projects using the default ports.)
+
+## Cloud deployment
+
+| Part | Where |
+|---|---|
+| API (REST + Socket.IO) | https://deskflow-api-bn4l.onrender.com — Render free web service, `npm run start:cloud` |
+| Database | MongoDB Atlas M0 (free), AWS N. Virginia |
+| Redis | Render Key Value (free, private network only) |
+| Kafka + notification/audit | not deployed (no free hosting) — run locally |
+
+The free Render instance sleeps when idle; the first request after a pause can take ~1 minute.
+Cloud settings are environment variables in the Render dashboard (never in the repo):
+`MONGO_URI`, `JWT_SECRET`, `REDIS_URL`, `CLIENT_ORIGIN`, `TRUST_PROXY=1`, `SEED_IF_EMPTY=true`, `NODE_VERSION=22`.
+Without `KAFKA_BROKER` / `REDIS_URL` the API simply runs without Kafka / cache (readiness shows `"disabled"`).
+`render.yaml` describes the same setup as a Render Blueprint.
+
+Run the isolation tests against the live API:
+
+```powershell
+$env:BASE_URL='https://deskflow-api-bn4l.onrender.com/api/v1'; node scripts/tenantTest.js
+```
 
 ## Start it
 

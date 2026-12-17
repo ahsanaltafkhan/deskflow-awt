@@ -3,7 +3,11 @@
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · TanStack Query 5 · Zod · Socket.IO client · Jest + React Testing Library · Playwright
 
 This is the frontend only. It uses the **Assignment 3 backend** (`D:\AWT_Assignments\Assignment_3_DeskFlow`)
-at `http://localhost:5000`; there is no second backend. Everything runs locally (no GitHub Actions, no Vercel).
+at `http://localhost:5000` (locally) or `https://deskflow-api-bn4l.onrender.com` (cloud); there is no second backend.
+
+**Live:** https://deskflow-awt.vercel.app (Vercel, built from `Assignment_4_DeskFlow` in the GitHub repo
+`ahsanaltafkhan/deskflow-awt`; env vars `API_URL` and `NEXT_PUBLIC_SOCKET_URL` point to the Render API).
+Run the e2e suite against it with `$env:E2E_BASE_URL='https://deskflow-awt.vercel.app'; npx playwright test`.
 
 ## Start it
 
@@ -56,7 +60,8 @@ Playwright suite twice in a row.
 - Tokens live only in httpOnly cookies (`df_access`, `df_refresh`), never in localStorage.
 - `middleware.ts` protects routes and silently refreshes (rotates) tokens.
 - Browser data requests go through `/api/backend/*`, which adds the token on the server.
-- Socket.IO is authenticated with the same httpOnly cookie.
+- Socket.IO sends the short-lived access token from the same-origin `/api/socket-token` route in the handshake
+  (needed in the cloud, where frontend and API are on different domains); locally the cookie is also sent.
 - The backend enforces all permissions; the UI only hides what a role cannot use.
 
 ## Layout
