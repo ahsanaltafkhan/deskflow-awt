@@ -11,7 +11,8 @@ export const redis = createClient({
 redis.on('error', (err) => logger.warn('redis error', { error: err.code ?? err.message }));
 
 // Not awaited on purpose: the API must start even if Redis is down.
-export const connectRedis = () => redis.connect().catch(() => {});
+// Without REDIS_URL (e.g. a cloud deployment with no Redis) the API simply runs uncached.
+export const connectRedis = () => (config.redisUrl ? redis.connect().catch(() => {}) : undefined);
 
 // Delete every cached response of one tenant (called after each write).
 export async function invalidateTenant(tenantId) {
