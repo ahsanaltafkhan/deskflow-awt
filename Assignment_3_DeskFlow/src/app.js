@@ -12,6 +12,21 @@ app.use(requestLogger);
 app.use(cors);
 app.use(express.json());
 app.use(express.static('public')); // socket test page
+// Root: short description of the service instead of a 404 (useful when someone opens the API URL)
+app.get('/', (req, res) =>
+  res.json({
+    name: 'DeskFlow API',
+    description: 'Multi-tenant helpdesk backend (CSC337 AWT Assignment 3)',
+    status: 'running',
+    endpoints: {
+      health: '/health/live',
+      readiness: '/health/ready',
+      plans: '/api/v1/plans',
+      api: '/api/v1 (JWT required for most routes)',
+    },
+    frontend: config.clientOrigin,
+  }),
+);
 app.use('/health', health);
 app.use('/api/v1', routes);
 app.use(notFound);
