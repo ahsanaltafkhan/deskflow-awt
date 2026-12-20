@@ -10,6 +10,7 @@ const normalize = (err) => {
   if (err.name === 'CastError') return new AppError(404, 'NOT_FOUND', 'Resource not found');
   if (err.code === 11000) return new AppError(409, 'DUPLICATE', 'Resource already exists');
   if (err.type === 'entity.parse.failed') return new AppError(400, 'INVALID_JSON', 'Malformed JSON body');
+  if (err.type === 'entity.too.large') return new AppError(413, 'PAYLOAD_TOO_LARGE', 'Request body too large');
   logger.error('unhandled error', { error: err.message, stack: err.stack });
   return new AppError(500, 'INTERNAL_ERROR', 'Something went wrong');
 };
