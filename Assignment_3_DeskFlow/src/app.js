@@ -10,7 +10,7 @@ const app = express();
 if (config.trustProxy) app.set('trust proxy', 1);
 app.use(requestLogger);
 app.use(cors);
-app.use(express.json());
+app.use(express.json({ limit: '100kb' })); // cap request bodies (DoS protection)
 app.use(express.static('public')); // socket test page
 // Root: short description of the service instead of a 404 (useful when someone opens the API URL)
 app.get('/', (req, res) =>
